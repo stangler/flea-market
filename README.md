@@ -2,7 +2,7 @@
 
 # Flea Market (Forge 1.20.1)
 
-A flea market system for Minecraft with a yen-based virtual currency. List items at a fixed price, buy from other players and NPC villagers, and filter by category — even in single player.
+A flea market system for Minecraft with a US-dollar-based virtual currency. List items at a fixed price, buy from other players and NPC villagers, and filter by category — even in single player.
 
 > This is the **Forge 1.20.1** edition. The auction system has been split into a separate mod: [Auction House](https://github.com/stangler/auction-house).
 
@@ -10,8 +10,8 @@ A flea market system for Minecraft with a yen-based virtual currency. List items
 
 - **Flea market**: list the stack in your main hand at a fixed price, buy from others, filter by category, and cancel your own listings.
 - **NPC traders**: villagers and other NPCs list items and buy from the flea market on their own.
-- **Currency**: every player receives ¥10,000 on first login.
-- **Fee**: 5% (at least ¥1) is taken from the seller only when an item sells. NPC listings are fee-free.
+- **Currency**: every player receives $10,000 on first login.
+- **Fee**: 5% (at least $1) is taken from the seller only when an item sells. NPC listings are fee-free.
 - **English and Japanese**: all in-game text follows your Minecraft language setting (`en_us` / `ja_jp`). NPC names are localized as well.
 
 ## Requirements

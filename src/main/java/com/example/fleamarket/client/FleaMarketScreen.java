@@ -149,7 +149,7 @@ public class FleaMarketScreen extends Screen {
 
         gfx.drawCenteredString(this.font, Component.translatable(K + "title"), w / 2, PANEL_Y, 0xFFFFFFAA);
         gfx.drawString(this.font,
-            Component.translatable(K + "balance", I18n.yen(balance)), panelX, PANEL_Y, 0xFF00FF88);
+            Component.translatable(K + "balance", I18n.amount(balance)), panelX, PANEL_Y, 0xFF00FF88);
 
         renderMainTabs(gfx, panelX, tableW, mouseX, mouseY);
 
@@ -232,7 +232,7 @@ public class FleaMarketScreen extends Screen {
             gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 13), panelX + 130, rowY + 6, 0xFFFFFFFF);
             gfx.drawString(this.font, "x" + dto.itemCount(),        panelX + 280, rowY + 6, 0xFFAAAAAA);
             gfx.drawString(this.font,
-                "¥" + I18n.yen(dto.price()),                        panelX + 330, rowY + 6, 0xFFFFDD44);
+                "$" + I18n.amount(dto.price()),                        panelX + 330, rowY + 6, 0xFFFFDD44);
 
             int btnX = panelX + tableW - 45;
             boolean isOwn = isOwnListing(dto);
@@ -311,7 +311,7 @@ public class FleaMarketScreen extends Screen {
                 gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 15), panelX + 24, rowY + 6, 0xFFFFFFFF);
                 gfx.drawString(this.font, "x" + dto.itemCount(), panelX + 200, rowY + 6, 0xFFAAAAAA);
                 gfx.drawString(this.font,
-                    "¥" + I18n.yen(dto.price()), panelX + 240, rowY + 6, 0xFFFFDD44);
+                    "$" + I18n.amount(dto.price()), panelX + 240, rowY + 6, 0xFFFFDD44);
 
                 int btnX = panelX + tableW - 45;
                 boolean hovered = mouseX >= btnX && mouseX < btnX + 42
@@ -509,7 +509,7 @@ public class FleaMarketScreen extends Screen {
             long price = Long.parseLong(input);
             if (price <= 0) return null;
             long fee = Math.max(1L, Math.round(price * 0.05));
-            return Component.translatable(K + "fee", I18n.yen(fee));
+            return Component.translatable(K + "fee", I18n.amount(fee));
         } catch (NumberFormatException e) {
             return null;
         }

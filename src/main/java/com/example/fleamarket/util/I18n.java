@@ -29,8 +29,8 @@ public final class I18n {
         return Component.translatable(key, args);
     }
 
-    /** ¥ 付き数値フォーマット（ロケール非依存） */
-    public static String yen(long amount) {
+    /** $ 付き数値フォーマット（ロケール非依存） */
+    public static String amount(long amount) {
         return String.format("%,d", amount);
     }
 }

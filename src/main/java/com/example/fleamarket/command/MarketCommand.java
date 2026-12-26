@@ -32,7 +32,7 @@ public class MarketCommand {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;
                     MarketSavedData data = MarketSavedData.get(sp.serverLevel());
                     long bal = data.getBalance(sp.getUUID());
-                    sp.sendSystemMessage(I18n.tr("command.fleamarket.balance", I18n.yen(bal)));
+                    sp.sendSystemMessage(I18n.tr("command.fleamarket.balance", I18n.amount(bal)));
                     return 1;
                 })
             )
@@ -47,7 +47,7 @@ public class MarketCommand {
                         MarketSavedData data = MarketSavedData.get(sp.serverLevel());
                         data.addBalance(sp.getUUID(), amount);
                         sp.sendSystemMessage(I18n.tr("command.fleamarket.give",
-                            I18n.yen(amount), I18n.yen(data.getBalance(sp.getUUID()))));
+                            I18n.amount(amount), I18n.amount(data.getBalance(sp.getUUID()))));
                         return 1;
                     })
                 )

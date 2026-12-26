@@ -87,7 +87,7 @@ public class ModNetwork {
             data.getListing(payload.listingId()).ifPresent(l ->
                 sp.getInventory().placeItemBackInInventory(l.getItemStack()));
             sp.sendSystemMessage(I18n.tr("message.fleamarket.buy_success",
-                I18n.yen(data.getBalance(sp.getUUID()))));
+                I18n.amount(data.getBalance(sp.getUUID()))));
             MobListingGenerator.replenishMarketIfNeeded(data);
         } else {
             sendError(sp, "message.fleamarket.buy_failed", COLOR_ERROR);
@@ -119,7 +119,7 @@ public class ModNetwork {
         ));
         held.shrink(held.getCount());
         sp.sendSystemMessage(I18n.tr("message.fleamarket.sell_success",
-            itemName, I18n.yen(payload.price())));
+            itemName, I18n.amount(payload.price())));
         syncListingsToPlayer(sp, data);
     }
 

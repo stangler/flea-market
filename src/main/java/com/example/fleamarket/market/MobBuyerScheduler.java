@@ -33,7 +33,7 @@ public class MobBuyerScheduler {
         doFleaMarketBuy(market);
     }
 
-    /** 未初期化モブに ¥10,000 付与 */
+    /** 未初期化モブに $10,000 付与 */
     private void initMobBalances(MarketSavedData market) {
         for (String name : MobConstants.MOB_NAMES) {
             UUID uuid = MobConstants.mobUUID(name);

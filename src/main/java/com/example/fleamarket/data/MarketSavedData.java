@@ -109,7 +109,7 @@ public class MarketSavedData extends SavedData {
 
     // ===== 手数料 =====
 
-    /** 出品手数料：5%・最低¥1（モブ出品者には適用しない） */
+    /** 出品手数料：5%・最低$1（モブ出品者には適用しない） */
     public static long calcFee(long price) {
         return Math.max(1L, Math.round(price * 0.05));
     }
