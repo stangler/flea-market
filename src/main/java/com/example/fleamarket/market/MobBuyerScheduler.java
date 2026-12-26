@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 public class MobBuyerScheduler {
 
-    private static final long   MOB_INITIAL_BALANCE = 10_000L;
+    private static final long   MOB_INITIAL_BALANCE = 100L;
     private static final int    INTERVAL_TICKS      = 1200;   // 60秒（20tick/秒）
     private static final double FLEA_BUY_CHANCE     = 0.30;
 
@@ -33,7 +33,7 @@ public class MobBuyerScheduler {
         doFleaMarketBuy(market);
     }
 
-    /** 未初期化モブに $10,000 付与 */
+    /** 未初期化モブに $100 付与 */
     private void initMobBalances(MarketSavedData market) {
         for (String name : MobConstants.MOB_NAMES) {
             UUID uuid = MobConstants.mobUUID(name);

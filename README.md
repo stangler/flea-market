@@ -10,7 +10,7 @@ A flea market system for Minecraft with a US-dollar-based virtual currency. List
 
 - **Flea market**: list the stack in your main hand at a fixed price, buy from others, filter by category, and cancel your own listings.
 - **NPC traders**: villagers and other NPCs list items and buy from the flea market on their own.
-- **Currency**: every player receives $10,000 on first login.
+- **Currency**: every player receives $100 on first login.
 - **Fee**: 5% (at least $1) is taken from the seller only when an item sells. NPC listings are fee-free.
 - **English and Japanese**: all in-game text follows your Minecraft language setting (`en_us` / `ja_jp`). NPC names are localized as well.
 
