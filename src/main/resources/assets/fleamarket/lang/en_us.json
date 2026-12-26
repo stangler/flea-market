@@ -1,0 +1,60 @@
+{
+  "screen.fleamarket.title": "Flea Market",
+  "screen.fleamarket.balance": "Balance: ¥%s",
+  "screen.fleamarket.price_label": "Price (¥)",
+  "screen.fleamarket.price_hint": "Enter a price (¥)",
+  "screen.fleamarket.sell_button": "List item",
+  "screen.fleamarket.fee": "Fee: about ¥%s",
+
+  "screen.fleamarket.tab.browse": "Listings",
+  "screen.fleamarket.tab.sell": "Sell",
+
+  "screen.fleamarket.col.seller": "Seller",
+  "screen.fleamarket.col.item": "Item",
+  "screen.fleamarket.col.count": "Qty",
+  "screen.fleamarket.col.price": "Price",
+
+  "screen.fleamarket.count": "%s items",
+  "screen.fleamarket.count_filtered": "%s / %s items",
+
+  "screen.fleamarket.held_item": "Item to sell (held in hand)",
+  "screen.fleamarket.hold_item": "Hold an item in your hand",
+  "screen.fleamarket.price_settings": "Price settings",
+  "screen.fleamarket.my_listings": "Your listings (max 3)",
+  "screen.fleamarket.no_listings": "No active listings",
+
+  "screen.fleamarket.btn.cancel": "Cancel",
+  "screen.fleamarket.btn.buy": "Buy",
+
+  "fleamarket.category.all": "All",
+  "fleamarket.category.weapon": "Weapons",
+  "fleamarket.category.armor": "Armor",
+  "fleamarket.category.tool": "Tools",
+  "fleamarket.category.food": "Food",
+  "fleamarket.category.block": "Blocks",
+  "fleamarket.category.other": "Other",
+
+  "message.fleamarket.welcome": "[Flea Market] Welcome! You received a first-login bonus of ¥%s.",
+  "message.fleamarket.buy_success": "Purchase complete! Balance: ¥%s",
+  "message.fleamarket.buy_failed": "Purchase failed (insufficient balance or sold out)",
+  "message.fleamarket.sell_success": "Listed %s for ¥%s",
+  "message.fleamarket.hold_item": "Hold an item in your hand",
+  "message.fleamarket.listing_not_found": "Listing not found",
+  "message.fleamarket.cancel_own_only": "You can only cancel your own listings",
+  "message.fleamarket.cancel_success": "Cancelled the listing of %s",
+
+  "command.fleamarket.balance": "Balance: ¥%s",
+  "command.fleamarket.give": "Granted ¥%s. Balance: ¥%s",
+
+  "mob.fleamarket.villager_a": "Villager A",
+  "mob.fleamarket.villager_b": "Villager B",
+  "mob.fleamarket.villager_c": "Villager C",
+  "mob.fleamarket.villager_d": "Villager D",
+  "mob.fleamarket.villager_e": "Villager E",
+  "mob.fleamarket.wandering_trader": "Wandering Trader",
+  "mob.fleamarket.witch": "Witch",
+  "mob.fleamarket.vindicator": "Vindicator",
+  "mob.fleamarket.pillager_2": "Pillager B",
+  "mob.fleamarket.steve": "Steve",
+  "mob.fleamarket.alex": "Alex"
+}

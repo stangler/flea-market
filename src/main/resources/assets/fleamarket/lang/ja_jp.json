@@ -1,0 +1,60 @@
+{
+  "screen.fleamarket.title": "フリーマーケット",
+  "screen.fleamarket.balance": "残高: ¥%s",
+  "screen.fleamarket.price_label": "価格 (¥)",
+  "screen.fleamarket.price_hint": "価格を入力 (¥)",
+  "screen.fleamarket.sell_button": "出品する",
+  "screen.fleamarket.fee": "手数料: 約¥%s",
+
+  "screen.fleamarket.tab.browse": "出品一覧",
+  "screen.fleamarket.tab.sell": "出品する",
+
+  "screen.fleamarket.col.seller": "出品者",
+  "screen.fleamarket.col.item": "アイテム",
+  "screen.fleamarket.col.count": "数量",
+  "screen.fleamarket.col.price": "価格",
+
+  "screen.fleamarket.count": "%s 件",
+  "screen.fleamarket.count_filtered": "%s / %s 件",
+
+  "screen.fleamarket.held_item": "出品アイテム（手に持ったもの）",
+  "screen.fleamarket.hold_item": "アイテムを手に持ってください",
+  "screen.fleamarket.price_settings": "価格設定",
+  "screen.fleamarket.my_listings": "出品中のアイテム（最大3件）",
+  "screen.fleamarket.no_listings": "出品中なし",
+
+  "screen.fleamarket.btn.cancel": "取消",
+  "screen.fleamarket.btn.buy": "購入",
+
+  "fleamarket.category.all": "全て",
+  "fleamarket.category.weapon": "武器",
+  "fleamarket.category.armor": "防具",
+  "fleamarket.category.tool": "道具",
+  "fleamarket.category.food": "食料",
+  "fleamarket.category.block": "ブロック",
+  "fleamarket.category.other": "その他",
+
+  "message.fleamarket.welcome": "[FleaMarket] ようこそ！初回ボーナス ¥%s を付与しました。",
+  "message.fleamarket.buy_success": "購入完了！ 残高: ¥%s",
+  "message.fleamarket.buy_failed": "購入失敗（残高不足 or 売切）",
+  "message.fleamarket.sell_success": "%s を ¥%s で出品しました",
+  "message.fleamarket.hold_item": "手にアイテムを持ってください",
+  "message.fleamarket.listing_not_found": "出品が見つかりません",
+  "message.fleamarket.cancel_own_only": "自分の出品のみ取消できます",
+  "message.fleamarket.cancel_success": "%s の出品を取消しました",
+
+  "command.fleamarket.balance": "残高: ¥%s",
+  "command.fleamarket.give": "¥%s 付与。残高: ¥%s",
+
+  "mob.fleamarket.villager_a": "村人A",
+  "mob.fleamarket.villager_b": "村人B",
+  "mob.fleamarket.villager_c": "村人C",
+  "mob.fleamarket.villager_d": "村人D",
+  "mob.fleamarket.villager_e": "村人E",
+  "mob.fleamarket.wandering_trader": "行商人",
+  "mob.fleamarket.witch": "ウィッチ",
+  "mob.fleamarket.vindicator": "略奪者",
+  "mob.fleamarket.pillager_2": "ピリジャー",
+  "mob.fleamarket.steve": "スティーブ",
+  "mob.fleamarket.alex": "アレックス"
+}
