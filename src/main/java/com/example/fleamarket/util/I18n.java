@@ -1,6 +1,8 @@
 package com.example.fleamarket.util;
 
+import com.mojang.serialization.JsonOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 
 /**
@@ -13,13 +15,18 @@ public final class I18n {
     private I18n() {}
 
     public static String toJson(Component component) {
-        return Component.Serializer.toJson(component);
+        return ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, component)
+            .result()
+            .map(json -> json.toString())
+            .orElse("");
     }
 
     public static Component fromJson(String json) {
         if (json == null || json.isEmpty()) return Component.empty();
         try {
-            return Component.Serializer.fromJson(json);
+            return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(json))
+                .result()
+                .orElseGet(() -> Component.literal(json));
         } catch (Exception e) {
             return Component.literal(json);
         }

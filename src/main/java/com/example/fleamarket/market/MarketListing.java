@@ -1,13 +1,23 @@
 package com.example.fleamarket.market;
 
 import com.example.fleamarket.util.I18n;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
 public class MarketListing {
+
+    public static final Codec<MarketListing> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+        Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("listingId").forGetter(MarketListing::getListingId),
+        Codec.STRING.fieldOf("sellerName").forGetter(MarketListing::getSellerName),
+        Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("sellerId").forGetter(MarketListing::getSellerId),
+        ItemStack.CODEC.fieldOf("item").forGetter(MarketListing::getItemStack),
+        Codec.LONG.fieldOf("price").forGetter(MarketListing::getPrice),
+        Codec.BOOL.fieldOf("sold").forGetter(MarketListing::isSold)
+    ).apply(inst, MarketListing::new));
 
     private final UUID listingId;
     private final String sellerName;
@@ -26,26 +36,15 @@ public class MarketListing {
         this.sold = false;
     }
 
-    public CompoundTag save() {
-        CompoundTag t = new CompoundTag();
-        t.putString("listingId", listingId.toString());
-        t.putString("sellerName", sellerName);
-        t.putString("sellerId", sellerId.toString());
-        t.put("item", itemStack.save(new CompoundTag()));
-        t.putLong("price", price);
-        t.putBoolean("sold", sold);
-        return t;
-    }
-
-    public static MarketListing load(CompoundTag t) {
-        MarketListing listing = new MarketListing(
-            UUID.fromString(t.getString("listingId")),
-            t.getString("sellerName"),
-            UUID.fromString(t.getString("sellerId")),
-            ItemStack.of(t.getCompound("item")),
-            t.getLong("price"));
-        listing.sold = t.getBoolean("sold");
-        return listing;
+    // Codec デシリアライズ用
+    private MarketListing(UUID listingId, String sellerName, UUID sellerId,
+                          ItemStack itemStack, long price, boolean sold) {
+        this.listingId = listingId;
+        this.sellerName = sellerName;
+        this.sellerId = sellerId;
+        this.itemStack = itemStack.copy();
+        this.price = price;
+        this.sold = sold;
     }
 
     /**

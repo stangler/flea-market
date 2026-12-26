@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MarketCommand {
 
@@ -19,8 +20,8 @@ public class MarketCommand {
             .then(Commands.literal("open")
                 .executes(ctx -> {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;
-                    ModNetwork.sendToPlayer(sp, new OpenMarketPayload());
-                    MarketSavedData data = MarketSavedData.get(sp.serverLevel());
+                    PacketDistributor.sendToPlayer(sp, new OpenMarketPayload());
+                    MarketSavedData data = MarketSavedData.get(sp.level());
                     ModNetwork.syncListingsToPlayer(sp, data);
                     return 1;
                 })
@@ -30,7 +31,7 @@ public class MarketCommand {
             .then(Commands.literal("balance")
                 .executes(ctx -> {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;
-                    MarketSavedData data = MarketSavedData.get(sp.serverLevel());
+                    MarketSavedData data = MarketSavedData.get(sp.level());
                     long bal = data.getBalance(sp.getUUID());
                     sp.sendSystemMessage(I18n.tr("command.fleamarket.balance", I18n.amount(bal)));
                     return 1;
@@ -39,12 +40,13 @@ public class MarketCommand {
 
             // /market give <amount>  ← デバッグ用（OP専用）
             .then(Commands.literal("give")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(
+                    net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("amount", LongArgumentType.longArg(1))
                     .executes(ctx -> {
                         if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;
                         long amount = LongArgumentType.getLong(ctx, "amount");
-                        MarketSavedData data = MarketSavedData.get(sp.serverLevel());
+                        MarketSavedData data = MarketSavedData.get(sp.level());
                         data.addBalance(sp.getUUID(), amount);
                         sp.sendSystemMessage(I18n.tr("command.fleamarket.give",
                             I18n.amount(amount), I18n.amount(data.getBalance(sp.getUUID()))));

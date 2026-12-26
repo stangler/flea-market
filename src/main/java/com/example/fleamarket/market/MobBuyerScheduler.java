@@ -2,8 +2,8 @@ package com.example.fleamarket.market;
 
 import com.example.fleamarket.data.MarketSavedData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -18,9 +18,8 @@ public class MobBuyerScheduler {
     private final Random random = new Random();
 
     @SubscribeEvent
-    public void onTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.level instanceof ServerLevel level)) return;
+    public void onTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
         if (!level.dimension().equals(ServerLevel.OVERWORLD)) return;
 
         tickCounter++;

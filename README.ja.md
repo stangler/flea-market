@@ -1,10 +1,10 @@
 [English](README.md) | [日本語](README.ja.md)
 
-# Flea Market (Forge 1.20.1)
+# Flea Market (NeoForge / Minecraft 26.1)
 
 Minecraft にフリーマーケットを追加する Mod です。通貨は米ドル。手に持ったアイテムを定価で出品し、他のプレイヤーや NPC 村人から購入できます。カテゴリで絞り込めるほか、シングルプレイでも遊べます。
 
-> これは **Forge 1.20.1** 版です。オークション機能は別 Mod [Auction House](https://github.com/stangler/auction-house) に分離されています。
+> これは Minecraft 26.1.2（Java 25）向けの **NeoForge 版**です。Forge 1.20.1 版は [`forge-1.20.1` ブランチ](https://github.com/stangler/flea-market/tree/forge-1.20.1) にあります。オークション機能は別 Mod [Auction House](https://github.com/stangler/auction-house) です。
 
 ## 主な機能
 
@@ -16,17 +16,17 @@ Minecraft にフリーマーケットを追加する Mod です。通貨は米�
 
 ## 動作環境
 
-- Minecraft Java Edition 1.20.1
-- Forge 47.4.0 以降
-- Java 17
+- Minecraft Java Edition 26.1.2
+- NeoForge 26.1.2.84 以降
+- Java 25
 
 マルチプレイでは、サーバーと全クライアントの両方に導入してください。
 
 ## インストール
 
-1. Minecraft 1.20.1 用の Forge を導入します。
-2. `fleamarket-forge-1.20.1-1.0.0.jar` を `mods` フォルダに入れます。
-3. Forge のプロファイルで Minecraft を起動します。
+1. Minecraft 26.1.2 用の NeoForge を導入します。
+2. `fleamarket-1.0.0.jar` を `mods` フォルダに入れます。
+3. NeoForge のプロファイルで Minecraft を起動します。
 
 ## コマンド
 
@@ -38,11 +38,11 @@ Minecraft にフリーマーケットを追加する Mod です。通貨は米�
 
 ## セーブデータ
 
-ワールドフォルダの `data/fleamarket_data.dat` に保存されます。
+ワールドフォルダの `data/fleamarket/data.dat` に保存されます。
 
 ## ソースからのビルド
 
-Java 17 が必要です。
+Java 25 が必要です（[mise](https://mise.jdx.dev/) で管理）。
 
 ```powershell
 mise exec -- .\gradlew.bat build

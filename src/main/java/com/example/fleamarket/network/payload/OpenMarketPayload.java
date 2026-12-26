@@ -1,14 +1,25 @@
 package com.example.fleamarket.network.payload;
 
+import com.example.fleamarket.FleaMarketMod;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 
 /** S→C: フリマGUIを開く命令 */
-public record OpenMarketPayload() {
+public record OpenMarketPayload() implements CustomPacketPayload {
 
-    public void encode(FriendlyByteBuf buf) {
-    }
+    public static final Identifier ID_LOC =
+        Identifier.fromNamespaceAndPath(FleaMarketMod.MOD_ID, "open_market");
 
-    public static OpenMarketPayload decode(FriendlyByteBuf buf) {
-        return new OpenMarketPayload();
+    public static final CustomPacketPayload.Type<OpenMarketPayload> TYPE =
+        new CustomPacketPayload.Type<>(ID_LOC);
+
+    public static final StreamCodec<FriendlyByteBuf, OpenMarketPayload> STREAM_CODEC =
+        StreamCodec.unit(new OpenMarketPayload());
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

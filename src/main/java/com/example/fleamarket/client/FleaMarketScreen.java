@@ -1,19 +1,20 @@
 package com.example.fleamarket.client;
 
-import com.example.fleamarket.network.ModNetwork;
 import com.example.fleamarket.network.payload.BuyPayload;
 import com.example.fleamarket.network.payload.CancelListingPayload;
 import com.example.fleamarket.network.payload.SellPayload;
 import com.example.fleamarket.network.payload.SyncListingsPayload;
 import com.example.fleamarket.util.I18n;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ public class FleaMarketScreen extends Screen {
 
     private String selectedCategory = ItemCategory.ALL;
 
-    private String statusMessage = null;
+    private Component statusMessage = Component.empty();
     private int    statusColor   = 0xFFFFFFFF;
     private int    statusTimer   = 0;
 
@@ -57,6 +58,11 @@ public class FleaMarketScreen extends Screen {
 
     public FleaMarketScreen() {
         super(Component.translatable(K + "title"));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
     }
 
     @Override
@@ -102,11 +108,6 @@ public class FleaMarketScreen extends Screen {
         }
     }
 
-    @Override
-    public void tick() {
-        if (priceBox != null) priceBox.tick();
-    }
-
     // ---- フィルタリング ----
 
     private List<SyncListingsPayload.ListingDto> getFilteredListings() {
@@ -135,11 +136,16 @@ public class FleaMarketScreen extends Screen {
         return id != null && id.equals(dto.sellerId());
     }
 
-    // ---- 描画 ----
+    // ---- 描画 (NeoForge 26.x: GuiGraphicsExtractor) ----
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         gfx.fill(0, 0, this.width, this.height, 0xC0101018);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+        this.extractBackground(gfx, mouseX, mouseY, delta);
 
         int w = this.width;
         int h = this.height;
@@ -147,8 +153,8 @@ public class FleaMarketScreen extends Screen {
         int panelX = (w - panelW) / 2;
         int tableW = panelW - 22;
 
-        gfx.drawCenteredString(this.font, Component.translatable(K + "title"), w / 2, PANEL_Y, 0xFFFFFFAA);
-        gfx.drawString(this.font,
+        gfx.centeredText(this.font, Component.translatable(K + "title"), w / 2, PANEL_Y, 0xFFFFFFAA);
+        gfx.text(this.font,
             Component.translatable(K + "balance", I18n.amount(balance)), panelX, PANEL_Y, 0xFF00FF88);
 
         renderMainTabs(gfx, panelX, tableW, mouseX, mouseY);
@@ -159,19 +165,19 @@ public class FleaMarketScreen extends Screen {
             renderSellTab(gfx, panelX, panelW, tableW, mouseX, mouseY);
         }
 
-        if (statusTimer > 0 && statusMessage != null) {
+        if (statusTimer > 0) {
             statusTimer--;
             int alpha = Math.min(255, statusTimer * 8);
             int col   = (statusColor & 0x00FFFFFF) | (alpha << 24);
             if (alpha >= 4) {
-                gfx.drawCenteredString(this.font, statusMessage, w / 2, h - 10, col);
+                gfx.centeredText(this.font, statusMessage, w / 2, h - 10, col);
             }
         }
 
-        super.render(gfx, mouseX, mouseY, delta);
+        super.extractRenderState(gfx, mouseX, mouseY, delta);
     }
 
-    private void renderMainTabs(GuiGraphics gfx, int panelX, int tableW, int mouseX, int mouseY) {
+    private void renderMainTabs(GuiGraphicsExtractor gfx, int panelX, int tableW, int mouseX, int mouseY) {
         int tabW = tableW / 2;
         Component[] labels = {
             Component.translatable(K + "tab.browse"),
@@ -198,24 +204,24 @@ public class FleaMarketScreen extends Screen {
                 gfx.fill(tabX, MAIN_TAB_Y + MAIN_TAB_H - 2,
                          tabX + thisW - 1, MAIN_TAB_Y + MAIN_TAB_H, 0xFF88FF88);
             }
-            gfx.drawCenteredString(this.font, labels[i], tabX + thisW / 2, MAIN_TAB_Y + 3, fg);
+            gfx.centeredText(this.font, labels[i], tabX + thisW / 2, MAIN_TAB_Y + 3, fg);
         }
     }
 
-    private void renderBrowseTab(GuiGraphics gfx, int panelX, int tableW, int mouseX, int mouseY) {
+    private void renderBrowseTab(GuiGraphicsExtractor gfx, int panelX, int tableW, int mouseX, int mouseY) {
         renderCategoryTabs(gfx, panelX, tableW, mouseX, mouseY);
 
         gfx.fill(panelX, HEADER_Y, panelX + tableW, HEADER_Y + 14, 0xFF555555);
-        gfx.drawString(this.font, Component.translatable(K + "col.seller"), panelX + 4,   HEADER_Y + 3, 0xFFFFFFFF);
-        gfx.drawString(this.font, Component.translatable(K + "col.item"),   panelX + 130, HEADER_Y + 3, 0xFFFFFFFF);
-        gfx.drawString(this.font, Component.translatable(K + "col.count"),  panelX + 280, HEADER_Y + 3, 0xFFFFFFFF);
-        gfx.drawString(this.font, Component.translatable(K + "col.price"),  panelX + 330, HEADER_Y + 3, 0xFFFFFFFF);
+        gfx.text(this.font, Component.translatable(K + "col.seller"), panelX + 4,   HEADER_Y + 3, 0xFFFFFFFF);
+        gfx.text(this.font, Component.translatable(K + "col.item"),   panelX + 130, HEADER_Y + 3, 0xFFFFFFFF);
+        gfx.text(this.font, Component.translatable(K + "col.count"),  panelX + 280, HEADER_Y + 3, 0xFFFFFFFF);
+        gfx.text(this.font, Component.translatable(K + "col.price"),  panelX + 330, HEADER_Y + 3, 0xFFFFFFFF);
 
         List<SyncListingsPayload.ListingDto> filtered = getFilteredListings();
         Component countText = ItemCategory.ALL.equals(selectedCategory)
             ? Component.translatable(K + "count", filtered.size())
             : Component.translatable(K + "count_filtered", filtered.size(), listings.size());
-        gfx.drawString(this.font, countText, panelX + tableW - 60, HEADER_Y + 3, 0xFF888888);
+        gfx.text(this.font, countText, panelX + tableW - 60, HEADER_Y + 3, 0xFF888888);
 
         int end = Math.min(scrollOffset + ROWS_VISIBLE, filtered.size());
         for (int i = scrollOffset; i < end; i++) {
@@ -224,15 +230,15 @@ public class FleaMarketScreen extends Screen {
             int rowBg = (i % 2 == 0) ? 0xFF2A2A2A : 0xFF333333;
             gfx.fill(panelX, rowY, panelX + tableW, rowY + ROW_HEIGHT - 2, rowBg);
 
-            gfx.drawString(this.font, truncate(dto.sellerNameComponent().getString(), 13), panelX + 4, rowY + 6, 0xFFCCCCCC);
+            gfx.text(this.font, truncate(dto.sellerNameComponent().getString(), 13), panelX + 4, rowY + 6, 0xFFCCCCCC);
 
             ItemStack icon = makeIconStack(dto.itemId(), dto.itemCount());
-            gfx.renderItem(icon, panelX + 110, rowY + 2);
+            gfx.item(icon, panelX + 110, rowY + 2);
 
-            gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 13), panelX + 130, rowY + 6, 0xFFFFFFFF);
-            gfx.drawString(this.font, "x" + dto.itemCount(),        panelX + 280, rowY + 6, 0xFFAAAAAA);
-            gfx.drawString(this.font,
-                "$" + I18n.amount(dto.price()),                        panelX + 330, rowY + 6, 0xFFFFDD44);
+            gfx.text(this.font, truncate(dto.itemNameComponent().getString(), 13), panelX + 130, rowY + 6, 0xFFFFFFFF);
+            gfx.text(this.font, Component.literal("x" + dto.itemCount()),        panelX + 280, rowY + 6, 0xFFAAAAAA);
+            gfx.text(this.font,
+                Component.literal("$" + I18n.amount(dto.price())),               panelX + 330, rowY + 6, 0xFFFFDD44);
 
             int btnX = panelX + tableW - 45;
             boolean isOwn = isOwnListing(dto);
@@ -242,23 +248,23 @@ public class FleaMarketScreen extends Screen {
             if (isOwn) {
                 gfx.fill(btnX, rowY + 1, btnX + 42, rowY + ROW_HEIGHT - 3,
                     hovered ? 0xFF550000 : 0xFF330000);
-                gfx.drawCenteredString(this.font, Component.translatable(K + "btn.cancel"),
+                gfx.centeredText(this.font, Component.translatable(K + "btn.cancel"),
                     btnX + 21, rowY + 6, hovered ? 0xFFFF8888 : 0xFFCC4444);
             } else {
                 gfx.fill(btnX, rowY + 1, btnX + 42, rowY + ROW_HEIGHT - 3,
                     hovered ? 0xFF005500 : 0xFF003300);
-                gfx.drawCenteredString(this.font, Component.translatable(K + "btn.buy"),
+                gfx.centeredText(this.font, Component.translatable(K + "btn.buy"),
                     btnX + 21, rowY + 6, hovered ? 0xFF88FF88 : 0xFF44CC44);
             }
         }
     }
 
-    private void renderSellTab(GuiGraphics gfx, int panelX, int panelW, int tableW,
+    private void renderSellTab(GuiGraphicsExtractor gfx, int panelX, int panelW, int tableW,
                                int mouseX, int mouseY) {
         int baseY = MAIN_TAB_Y + MAIN_TAB_H + 8;
 
         gfx.fill(panelX, baseY, panelX + panelW, baseY + 50, 0xFF1A1A2E);
-        gfx.drawString(this.font, Component.translatable(K + "held_item"), panelX + 4, baseY + 4, 0xFFAAAAFF);
+        gfx.text(this.font, Component.translatable(K + "held_item"), panelX + 4, baseY + 4, 0xFFAAAAFF);
 
         ItemStack held = ItemStack.EMPTY;
         if (this.minecraft != null && this.minecraft.player != null) {
@@ -266,29 +272,29 @@ public class FleaMarketScreen extends Screen {
         }
 
         if (held.isEmpty()) {
-            gfx.drawString(this.font, Component.translatable(K + "hold_item"),
+            gfx.text(this.font, Component.translatable(K + "hold_item"),
                 panelX + 24, baseY + 20, 0xFFFF6666);
         } else {
-            gfx.renderItem(held, panelX + 4, baseY + 20);
-            gfx.drawString(this.font, held.getHoverName(),     panelX + 24, baseY + 22, 0xFFFFFFFF);
-            gfx.drawString(this.font, "x" + held.getCount(),   panelX + 24, baseY + 33, 0xFFAAAAAA);
+            gfx.item(held, panelX + 4, baseY + 20);
+            gfx.text(this.font, held.getHoverName(),     panelX + 24, baseY + 22, 0xFFFFFFFF);
+            gfx.text(this.font, Component.literal("x" + held.getCount()),   panelX + 24, baseY + 33, 0xFFAAAAAA);
         }
 
         int sellPanelY = baseY + 58;
         gfx.fill(panelX, sellPanelY, panelX + panelW, sellPanelY + 50, 0xFF1A1A2E);
-        gfx.drawString(this.font, Component.translatable(K + "price_settings"),
+        gfx.text(this.font, Component.translatable(K + "price_settings"),
             panelX + 4, sellPanelY + 4, 0xFFAAAAFF);
 
         if (priceBox != null) {
             Component feeStr = feePreviewText(priceBox.getValue());
             if (feeStr != null) {
-                gfx.drawString(this.font, feeStr, panelX + 260, sellPanelY + 23, 0xFFFFAA44);
+                gfx.text(this.font, feeStr, panelX + 260, sellPanelY + 23, 0xFFFFAA44);
             }
         }
 
         int myListY = sellPanelY + 58;
         gfx.fill(panelX, myListY, panelX + panelW, myListY + 14, 0xFF444444);
-        gfx.drawString(this.font, Component.translatable(K + "my_listings"),
+        gfx.text(this.font, Component.translatable(K + "my_listings"),
             panelX + 4, myListY + 3, 0xFFCCCCCC);
 
         List<SyncListingsPayload.ListingDto> myListings = new ArrayList<>();
@@ -297,7 +303,7 @@ public class FleaMarketScreen extends Screen {
         }
 
         if (myListings.isEmpty()) {
-            gfx.drawString(this.font, Component.translatable(K + "no_listings"),
+            gfx.text(this.font, Component.translatable(K + "no_listings"),
                 panelX + 4, myListY + 18, 0xFF666666);
         } else {
             for (int i = 0; i < myListings.size() && i < 3; i++) {
@@ -307,24 +313,24 @@ public class FleaMarketScreen extends Screen {
                 gfx.fill(panelX, rowY, panelX + tableW, rowY + ROW_HEIGHT - 2, rowBg);
 
                 ItemStack icon = makeIconStack(dto.itemId(), dto.itemCount());
-                gfx.renderItem(icon, panelX + 4, rowY + 2);
-                gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 15), panelX + 24, rowY + 6, 0xFFFFFFFF);
-                gfx.drawString(this.font, "x" + dto.itemCount(), panelX + 200, rowY + 6, 0xFFAAAAAA);
-                gfx.drawString(this.font,
-                    "$" + I18n.amount(dto.price()), panelX + 240, rowY + 6, 0xFFFFDD44);
+                gfx.item(icon, panelX + 4, rowY + 2);
+                gfx.text(this.font, truncate(dto.itemNameComponent().getString(), 15), panelX + 24, rowY + 6, 0xFFFFFFFF);
+                gfx.text(this.font, Component.literal("x" + dto.itemCount()), panelX + 200, rowY + 6, 0xFFAAAAAA);
+                gfx.text(this.font,
+                    Component.literal("$" + I18n.amount(dto.price())), panelX + 240, rowY + 6, 0xFFFFDD44);
 
                 int btnX = panelX + tableW - 45;
                 boolean hovered = mouseX >= btnX && mouseX < btnX + 42
                                && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 2;
                 gfx.fill(btnX, rowY + 1, btnX + 42, rowY + ROW_HEIGHT - 3,
                     hovered ? 0xFF550000 : 0xFF330000);
-                gfx.drawCenteredString(this.font, Component.translatable(K + "btn.cancel"),
+                gfx.centeredText(this.font, Component.translatable(K + "btn.cancel"),
                     btnX + 21, rowY + 6, hovered ? 0xFFFF8888 : 0xFFCC4444);
             }
         }
     }
 
-    private void renderCategoryTabs(GuiGraphics gfx, int panelX, int tableW, int mouseX, int mouseY) {
+    private void renderCategoryTabs(GuiGraphicsExtractor gfx, int panelX, int tableW, int mouseX, int mouseY) {
         String[] cats = ItemCategory.KEYS;
         int tabW = tableW / cats.length;
 
@@ -347,16 +353,20 @@ public class FleaMarketScreen extends Screen {
             if (active) {
                 gfx.fill(tabX, TAB_Y + TAB_H - 2, tabX + thisW - 1, TAB_Y + TAB_H, 0xFFFFDD44);
             }
-            gfx.drawCenteredString(this.font,
+            gfx.centeredText(this.font,
                 Component.translatable(ItemCategory.translationKey(cats[i])),
                 tabX + thisW / 2, TAB_Y + 2, fg);
         }
     }
 
-    // ---- 入力処理 ----
+    // ---- 入力処理 (NeoForge 26.x: MouseButtonEvent) ----
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean inside) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+
         if (button == 0) {
             int w = this.width;
             int panelW = Math.min(520, w - 40);
@@ -433,15 +443,15 @@ public class FleaMarketScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, inside);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mainTab == MainTab.BROWSE) {
             int max = Math.max(0, getFilteredListings().size() - ROWS_VISIBLE);
-            if (delta > 0) scrollOffset = Math.max(0, scrollOffset - 1);
-            else           scrollOffset = Math.min(max, scrollOffset + 1);
+            if (scrollY > 0) scrollOffset = Math.max(0, scrollOffset - 1);
+            else             scrollOffset = Math.min(max, scrollOffset + 1);
             return true;
         }
         return false;
@@ -450,11 +460,11 @@ public class FleaMarketScreen extends Screen {
     // ---- ネットワーク ----
 
     private void doBuy(UUID listingId) {
-        ModNetwork.sendToServer(new BuyPayload(listingId));
+        ClientPacketDistributor.sendToServer(new BuyPayload(listingId));
     }
 
     private void doCancel(UUID listingId) {
-        ModNetwork.sendToServer(new CancelListingPayload(listingId));
+        ClientPacketDistributor.sendToServer(new CancelListingPayload(listingId));
     }
 
     private void doSell() {
@@ -464,7 +474,7 @@ public class FleaMarketScreen extends Screen {
         try {
             long price = Long.parseLong(txt);
             if (price <= 0) return;
-            ModNetwork.sendToServer(new SellPayload(price));
+            ClientPacketDistributor.sendToServer(new SellPayload(price));
             priceBox.setValue("");
         } catch (NumberFormatException ignored) {}
     }
@@ -482,14 +492,14 @@ public class FleaMarketScreen extends Screen {
 
     private ItemStack makeIconStack(String itemId, int count) {
         try {
-            var item = BuiltInRegistries.ITEM.get(new ResourceLocation(itemId));
+            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
             return new ItemStack(item, count);
         } catch (Exception e) {
             return ItemStack.EMPTY;
         }
     }
 
-    public void showStatus(String msg, int color) {
+    public void showStatus(Component msg, int color) {
         statusMessage = msg;
         statusColor   = color;
         statusTimer   = 80;

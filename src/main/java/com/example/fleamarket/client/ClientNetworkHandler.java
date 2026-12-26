@@ -2,6 +2,7 @@ package com.example.fleamarket.client;
 
 import com.example.fleamarket.network.payload.ErrorMessagePayload;
 import com.example.fleamarket.network.payload.SyncListingsPayload;
+import com.example.fleamarket.util.I18n;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -33,9 +34,7 @@ public class ClientNetworkHandler {
     public static void handleErrorMessage(ErrorMessagePayload payload) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof FleaMarketScreen screen) {
-            screen.showStatus(
-                com.example.fleamarket.util.I18n.fromJson(payload.message()).getString(),
-                payload.color());
+            screen.showStatus(I18n.fromJson(payload.message()), payload.color());
         }
     }
 }

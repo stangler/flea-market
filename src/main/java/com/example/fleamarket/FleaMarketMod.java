@@ -5,11 +5,11 @@ import com.example.fleamarket.event.PlayerLoginHandler;
 import com.example.fleamarket.market.MobBuyerScheduler;
 import com.example.fleamarket.network.ModNetwork;
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
 @Mod(FleaMarketMod.MOD_ID)
@@ -18,15 +18,20 @@ public class FleaMarketMod {
     public static final String MOD_ID = "fleamarket";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public FleaMarketMod() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public FleaMarketMod(IEventBus modEventBus) {
         ModItems.register(modEventBus);
         ModMenuTypes.register(modEventBus);
-        ModNetwork.register();
+        ModNetwork.register(modEventBus);
 
-        MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
-        MinecraftForge.EVENT_BUS.register(new PlayerLoginHandler());
-        MinecraftForge.EVENT_BUS.register(new MobBuyerScheduler());
+        modEventBus.addListener(this::commonSetup);
+
+        NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
+        NeoForge.EVENT_BUS.register(new PlayerLoginHandler());
+        NeoForge.EVENT_BUS.register(new MobBuyerScheduler());
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        LOGGER.info("FleaMarket: common setup");
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

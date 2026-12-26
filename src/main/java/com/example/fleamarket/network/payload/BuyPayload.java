@@ -1,17 +1,37 @@
 package com.example.fleamarket.network.payload;
 
+import com.example.fleamarket.FleaMarketMod;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 
 import java.util.UUID;
 
 /** C→S: 購入リクエスト */
-public record BuyPayload(UUID listingId) {
+public record BuyPayload(UUID listingId) implements CustomPacketPayload {
 
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(listingId);
-    }
+    public static final Identifier ID_LOC =
+        Identifier.fromNamespaceAndPath(FleaMarketMod.MOD_ID, "buy");
 
-    public static BuyPayload decode(FriendlyByteBuf buf) {
-        return new BuyPayload(buf.readUUID());
+    public static final CustomPacketPayload.Type<BuyPayload> TYPE =
+        new CustomPacketPayload.Type<>(ID_LOC);
+
+    public static final StreamCodec<FriendlyByteBuf, BuyPayload> STREAM_CODEC =
+        new StreamCodec<>() {
+            @Override
+            public BuyPayload decode(FriendlyByteBuf buf) {
+                return new BuyPayload(buf.readUUID());
+            }
+
+            @Override
+            public void encode(FriendlyByteBuf buf, BuyPayload payload) {
+                buf.writeUUID(payload.listingId());
+            }
+        };
+
+    @Override
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

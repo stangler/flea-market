@@ -5,15 +5,15 @@ import com.example.fleamarket.data.MarketSavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = FleaMarketMod.MOD_ID)
+@EventBusSubscriber(modid = FleaMarketMod.MOD_ID)
 public class MobListingGenerator {
 
     private static List<MobListing> getStarterListings() {
@@ -52,8 +52,8 @@ public class MobListingGenerator {
     }
 
     /**
-- アクティブなモブ出品が目標数を下回っていたら補充する。
-- 購入処理後に呼ばれる。
+     * アクティブなモブ出品が目標数を下回っていたら補充する。
+     * 購入処理後に呼ばれる。
      */
     public static void replenishMarketIfNeeded(MarketSavedData marketData) {
         List<MobListing> allMobListings = new ArrayList<>();

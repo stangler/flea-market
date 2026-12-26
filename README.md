@@ -1,10 +1,10 @@
 [English](README.md) | [日本語](README.ja.md)
 
-# Flea Market (Forge 1.20.1)
+# Flea Market (NeoForge / Minecraft 26.1)
 
 A flea market system for Minecraft with a US-dollar-based virtual currency. List items at a fixed price, buy from other players and NPC villagers, and filter by category — even in single player.
 
-> This is the **Forge 1.20.1** edition. The auction system has been split into a separate mod: [Auction House](https://github.com/stangler/auction-house).
+> This is the **NeoForge** edition for Minecraft 26.1.2 (Java 25). A Forge 1.20.1 edition is available on the [`forge-1.20.1`](https://github.com/stangler/flea-market/tree/forge-1.20.1) branch. The auction system is a separate mod: [Auction House](https://github.com/stangler/auction-house).
 
 ## Features
 
@@ -16,17 +16,17 @@ A flea market system for Minecraft with a US-dollar-based virtual currency. List
 
 ## Requirements
 
-- Minecraft Java Edition 1.20.1
-- Forge 47.4.0 or later
-- Java 17
+- Minecraft Java Edition 26.1.2
+- NeoForge 26.1.2.84 or later
+- Java 25
 
 For multiplayer, install the mod on both the server and every client.
 
 ## Installation
 
-1. Install Forge for Minecraft 1.20.1.
-2. Put `fleamarket-forge-1.20.1-1.0.0.jar` into your `mods` folder.
-3. Start Minecraft with the Forge profile.
+1. Install NeoForge for Minecraft 26.1.2.
+2. Put `fleamarket-1.0.0.jar` into your `mods` folder.
+3. Start Minecraft with the NeoForge profile.
 
 ## Commands
 
@@ -38,11 +38,11 @@ For multiplayer, install the mod on both the server and every client.
 
 ## Saved data
 
-Market data is stored in the world folder: `data/fleamarket_data.dat`.
+Market data is stored in the world folder: `data/fleamarket/data.dat`.
 
 ## Building from source
 
-Requires Java 17.
+Java 25 is required (managed with [mise](https://mise.jdx.dev/)).
 
 ```powershell
 mise exec -- .\gradlew.bat build

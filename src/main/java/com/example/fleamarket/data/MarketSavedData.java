@@ -1,70 +1,58 @@
 package com.example.fleamarket.data;
 
 import com.example.fleamarket.market.MarketListing;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class MarketSavedData extends SavedData {
 
-    private static final String NAME = "fleamarket_data";
+    private static final Codec<Map<UUID, Long>> BALANCES_CODEC =
+        Codec.unboundedMap(Codec.STRING.xmap(UUID::fromString, UUID::toString), Codec.LONG);
+
+    private static final Codec<MarketSavedData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+        MarketListing.CODEC.listOf().fieldOf("listings").forGetter(data ->
+            new ArrayList<>(data.listings.values())),
+        BALANCES_CODEC.fieldOf("balances").forGetter(data -> data.balances),
+        Codec.STRING.xmap(UUID::fromString, UUID::toString)
+            .listOf().fieldOf("bonusReceived").forGetter(data ->
+                new ArrayList<>(data.bonusReceived))
+    ).apply(inst, MarketSavedData::fromParts));
+
+    public static final SavedDataType<MarketSavedData> TYPE = new SavedDataType<>(
+        Identifier.fromNamespaceAndPath("fleamarket", "data"),
+        MarketSavedData::new,
+        CODEC,
+        null
+    );
+
+    /** Codec デシリアライズ用 */
+    private static MarketSavedData fromParts(List<MarketListing> listings,
+                                             Map<UUID, Long> balances,
+                                             List<UUID> bonusReceived) {
+        MarketSavedData data = new MarketSavedData();
+        for (MarketListing l : listings) {
+            data.listings.put(l.getListingId(), l);
+        }
+        data.balances.putAll(balances);
+        data.bonusReceived.addAll(bonusReceived);
+        return data;
+    }
 
     private final Map<UUID, MarketListing> listings = new LinkedHashMap<>();
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Set<UUID> bonusReceived = new HashSet<>();
 
-    @Override
-    public CompoundTag save(CompoundTag tag) {
-        ListTag listingList = new ListTag();
-        for (MarketListing l : listings.values()) {
-            listingList.add(l.save());
-        }
-        tag.put("listings", listingList);
-
-        CompoundTag balanceTag = new CompoundTag();
-        balances.forEach((id, amount) -> balanceTag.putLong(id.toString(), amount));
-        tag.put("balances", balanceTag);
-
-        ListTag bonusList = new ListTag();
-        for (UUID id : bonusReceived) {
-            bonusList.add(StringTag.valueOf(id.toString()));
-        }
-        tag.put("bonusReceived", bonusList);
-        return tag;
-    }
-
-    private static MarketSavedData load(CompoundTag tag) {
-        MarketSavedData data = new MarketSavedData();
-
-        ListTag listingList = tag.getList("listings", Tag.TAG_COMPOUND);
-        for (int i = 0; i < listingList.size(); i++) {
-            MarketListing l = MarketListing.load(listingList.getCompound(i));
-            data.listings.put(l.getListingId(), l);
-        }
-
-        CompoundTag balanceTag = tag.getCompound("balances");
-        for (String key : balanceTag.getAllKeys()) {
-            data.balances.put(UUID.fromString(key), balanceTag.getLong(key));
-        }
-
-        ListTag bonusList = tag.getList("bonusReceived", Tag.TAG_STRING);
-        for (int i = 0; i < bonusList.size(); i++) {
-            data.bonusReceived.add(UUID.fromString(bonusList.getString(i)));
-        }
-        return data;
-    }
-
     public static MarketSavedData get(ServerLevel level) {
         return level.getServer()
             .overworld()
             .getDataStorage()
-            .computeIfAbsent(MarketSavedData::load, MarketSavedData::new, NAME);
+            .computeIfAbsent(TYPE);
     }
 
     // ===== 出品操作 =====
@@ -115,8 +103,7 @@ public class MarketSavedData extends SavedData {
     }
 
     private static boolean isMobSeller(MarketListing listing) {
-        UUID mobUUID = UUID.nameUUIDFromBytes(
-            listing.getSellerName().getBytes(StandardCharsets.UTF_8));
+        UUID mobUUID = UUID.nameUUIDFromBytes(listing.getSellerName().getBytes());
         return listing.getSellerId().equals(mobUUID);
     }
 
