@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class PlayerLoginHandler {
 
-    private static final long INITIAL_BONUS = 100L;
+    private static final long INITIAL_BONUS = 1_000L;
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {

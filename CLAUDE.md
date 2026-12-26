@@ -48,7 +48,7 @@ All player-facing text is localized. Never hardcode display strings.
 ### NPC system
 - **`MobConstants`** — buyer NPC IDs (`MOB_NAMES`: villager_a–e, wandering_trader, witch, vindicator, pillager_2) and seller-only IDs (`SELLER_ONLY_NAMES`: steve, alex). `mobUUID(id)` = `UUID.nameUUIDFromBytes(id)`.
 - **`MobListingGenerator`** — seeds initial listings on world load; `replenishMarketIfNeeded()` refills after a purchase.
-- **`MobBuyerScheduler`** — every 60s: initialize NPC balances ($100), then 30% chance to buy one random active listing.
+- **`MobBuyerScheduler`** — every 60s: initialize NPC balances ($1,000), then 30% chance to buy one random active listing.
 
 ### Fee
 `MarketSavedData.calcFee(price)` — 5%, minimum $1, charged to the seller only on sale. NPC sellers are fee-free.

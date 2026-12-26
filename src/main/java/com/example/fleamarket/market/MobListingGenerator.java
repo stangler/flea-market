@@ -18,19 +18,19 @@ public class MobListingGenerator {
 
     private static List<MobListing> getStarterListings() {
         return List.of(
-            new MobListing("steve", new ItemStack(Items.DIAMOND, 3),    80),
-            new MobListing("alex", new ItemStack(Items.BOW),           12),
-            new MobListing("steve", new ItemStack(Items.OAK_LOG, 64),   5),
-            new MobListing("alex", new ItemStack(Items.COOKED_BEEF, 16), 8)
+            new MobListing("steve", new ItemStack(Items.DIAMOND, 3),    800),
+            new MobListing("alex", new ItemStack(Items.BOW),           120),
+            new MobListing("steve", new ItemStack(Items.OAK_LOG, 64),   50),
+            new MobListing("alex", new ItemStack(Items.COOKED_BEEF, 16), 80)
         );
     }
 
     private static List<MobListing> getVillagerListings() {
         return List.of(
-            new MobListing("villager_a", new ItemStack(Items.BREAD, 10),        2),
-            new MobListing("villager_b", new ItemStack(Items.IRON_SWORD),      15),
-            new MobListing("villager_c", new ItemStack(Items.GOLDEN_APPLE),    30),
-            new MobListing("villager_d", new ItemStack(Items.ENCHANTING_TABLE), 50)
+            new MobListing("villager_a", new ItemStack(Items.BREAD, 10),        20),
+            new MobListing("villager_b", new ItemStack(Items.IRON_SWORD),      150),
+            new MobListing("villager_c", new ItemStack(Items.GOLDEN_APPLE),    300),
+            new MobListing("villager_d", new ItemStack(Items.ENCHANTING_TABLE), 500)
         );
     }
 
