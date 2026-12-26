@@ -1,4 +1,5 @@
 {
+  "item.fleamarket.yen_coin": "日本円コイン",
   "screen.fleamarket.title": "フリーマーケット",
   "screen.fleamarket.balance": "残高: ¥%s",
   "screen.fleamarket.price_label": "価格 (¥)",
