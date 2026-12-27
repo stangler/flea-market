@@ -9,7 +9,7 @@ A flea market system for Minecraft with a US-dollar-based virtual currency. List
 ## Features
 
 - **Open without typing commands**: right-click the **Shop Bell** (`shop_bell`) or press **M** (rebindable in Options → Controls → Key Binds, category "Flea Market") to open the market. You get one Shop Bell on your first login; if you lose it, craft another with 1 gold ingot + 1 stick.
-- **Flea market**: list the stack in your main hand at a fixed price, buy from others, filter by category, and cancel your own listings.
+- **Flea market**: pick an item from your inventory in the Sell tab, set a price, and list the whole stack. Buy from others, filter by category, and cancel your own listings.
 - **NPC traders**: villagers and other NPCs list items and buy from the flea market on their own.
 - **Currency**: every player receives $1,000 on first login.
 - **Fee**: 5% (at least $1) is taken from the seller only when an item sells. NPC listings are fee-free.
@@ -26,7 +26,7 @@ For multiplayer, install the mod on both the server and every client.
 ## Installation
 
 1. Install Forge for Minecraft 1.20.1.
-2. Put `fleamarket-1.1.0-forge-1.20.1.jar` into your `mods` folder.
+2. Put `fleamarket-1.2.0-forge-1.20.1.jar` into your `mods` folder.
 3. Start Minecraft with the Forge profile.
 
 ## Opening the market
@@ -40,6 +40,17 @@ There are three ways to open the flea market. You do not need to know any comman
 The Shop Bell can be crafted again if lost: 1 gold ingot above 1 stick (a vertical two-slot recipe).
 
 Both the Shop Bell and the Dollar Coin are available in the creative tab **Flea Market**.
+
+## Selling an item
+
+Open the **Sell** tab in the flea market screen.
+
+1. **Pick an item to sell** — click one of your items (main inventory 27 slots + hotbar 9 slots). The Shop Bell and the Dollar Coin cannot be listed; they appear darkened and the server rejects them.
+2. The selected item is highlighted with a green frame, and its name and count are shown next to the grid. Hovering an item shows its tooltip.
+3. **Enter a price** — the List item button stays disabled until an item is picked and a price is entered.
+4. Click **List item** — the whole stack is listed at that price (no partial stacks). A 5% fee (min $1) is charged only when it sells.
+
+The client only sends the chosen slot number and the price; the server verifies the slot contents itself, so items cannot be faked. On narrow screens the sell form and the item list are switched with a button.
 
 ## Commands
 

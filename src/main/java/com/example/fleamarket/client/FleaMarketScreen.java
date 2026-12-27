@@ -1,5 +1,6 @@
 package com.example.fleamarket.client;
 
+import com.example.fleamarket.market.SellRules;
 import com.example.fleamarket.network.ModNetwork;
 import com.example.fleamarket.network.payload.BuyPayload;
 import com.example.fleamarket.network.payload.CancelListingPayload;
@@ -43,6 +44,28 @@ public class FleaMarketScreen extends Screen {
     private static final int HEADER_Y   = 53;
     private static final int LIST_Y     = 69;
 
+    // ---- 出品タブ レイアウト ----
+    private static final int SLOT_SIZE    = 18;
+    private static final int SLOT_COLS    = 9;
+    private static final int SLOT_GAP     = 2;
+    private static final int HOTBAR_GAP   = 6;
+    private static final int HINT_H       = 12;
+    private static final int SELECTED_H   = 26;
+    private static final int PRICE_H      = 44;
+    private static final int MY_LIST_ROWS = 3;
+
+    /** 持ち物グリッドの高さ（メイン3行 + 間隔 + ホットバー1行） */
+    private static final int GRID_H = 4 * SLOT_SIZE + 3 * SLOT_GAP + HOTBAR_GAP;
+
+    /** グリッド幅（9列） */
+    private static final int GRID_W = SLOT_COLS * SLOT_SIZE + (SLOT_COLS - 1) * SLOT_GAP;
+
+    /** 右カラム左端（パネル左端からの相対 X） */
+    private static final int RIGHT_COL_OFFSET = 8 + GRID_W + 12;
+
+    /** これ未満のパネル幅では2カラムにせず、持ち物一覧と出品フォームを切り替える */
+    private static final int MIN_TWO_COL_WIDTH = RIGHT_COL_OFFSET + 170;
+
     private String selectedCategory = ItemCategory.ALL;
 
     private String statusMessage = null;
@@ -54,9 +77,27 @@ public class FleaMarketScreen extends Screen {
 
     private EditBox priceBox;
     private Button sellButton;
+    /** 狭い画面用: 持ち物一覧 ⇄ 出品フォーム の切り替えボタン */
+    private Button pickBackButton;
+
+    /** 選んだインベントリスロット番号（-1 = 未選択）。Player インベントリ番号そのまま。 */
+    private int selectedSlot = -1;
+
+    /** 狭い画面: 持ち物一覧と出品フォームを切り替えて表示する */
+    private boolean narrow = false;
+    /** 狭い画面で持ち物一覧を表示中か */
+    private boolean narrowGridView = false;
 
     public FleaMarketScreen() {
         super(Component.translatable(K + "title"));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        // 画面を開いた時点でウィジェットを配置する。
+        // rebuildWidgets() のオーバーライドは init() を呼ばないので再帰しない。
+        rebuildWidgets();
     }
 
     @Override
@@ -67,8 +108,11 @@ public class FleaMarketScreen extends Screen {
         int panelW = Math.min(520, w - 40);
         int panelX = (w - panelW) / 2;
 
+        narrow = panelW < MIN_TWO_COL_WIDTH;
+
         if (mainTab == MainTab.BROWSE) {
             priceBox = null;
+            sellButton = null;
             int scrollBtnX = panelX + panelW - 20;
             scrollUpBtn = Button.builder(Component.literal("▲"),
                 btn -> scrollOffset = Math.max(0, scrollOffset - 1))
@@ -83,28 +127,172 @@ public class FleaMarketScreen extends Screen {
                 .bounds(scrollBtnX, LIST_Y + 20, 18, 18).build();
             this.addRenderableWidget(scrollDownBtn);
 
+        } else if (narrow) {
+            // 狭い画面: 持ち物一覧 ↔ 出品フォーム を切り替え
+            priceBox = null;
+            sellButton = null;
+
+            if (narrowGridView) {
+                pickBackButton = Button.builder(
+                    Component.translatable(K + "btn.back"),
+                    btn -> { narrowGridView = false; rebuildWidgets(); }
+                ).bounds(panelX + panelW - 64, sellBaseY() - 2, 60, 16).build();
+                this.addRenderableWidget(pickBackButton);
+            } else {
+                pickBackButton = Button.builder(
+                    Component.translatable(K + "btn.pick_item"),
+                    btn -> { narrowGridView = true; rebuildWidgets(); }
+                ).bounds(panelX + panelW - 74, sellBaseY() - 2, 70, 16).build();
+                this.addRenderableWidget(pickBackButton);
+                buildPriceWidgets(panelX + 4, panelW - 8);
+            }
         } else {
-            int sellPanelY = MAIN_TAB_Y + MAIN_TAB_H + 60;
-
-            priceBox = new EditBox(this.font,
-                panelX + 4, sellPanelY + 20, 160, 18,
-                Component.translatable(K + "price_label"));
-            priceBox.setMaxLength(10);
-            priceBox.setHint(Component.translatable(K + "price_hint"));
-            priceBox.setFilter(s -> s.isEmpty() || s.matches("\\d+"));
-            this.addRenderableWidget(priceBox);
-
-            sellButton = Button.builder(
-                Component.translatable(K + "sell_button"),
-                btn -> doSell()
-            ).bounds(panelX + 170, sellPanelY + 19, 80, 20).build();
-            this.addRenderableWidget(sellButton);
+            priceBox = null;
+            sellButton = null;
+            pickBackButton = null;
+            buildPriceWidgets(rightX(), rightW());
         }
+    }
+
+    /** 価格入力と出品ボタンを配置する（x / width は配置領域） */
+    private void buildPriceWidgets(int x, int width) {
+        int priceY = pricePanelY();
+
+        priceBox = new EditBox(this.font,
+            x + 4, priceY + 20, 88, 18,
+            Component.translatable(K + "price_label"));
+        priceBox.setMaxLength(10);
+        priceBox.setHint(Component.translatable(K + "price_hint"));
+        priceBox.setFilter(s -> s.isEmpty() || s.matches("\\d+"));
+        priceBox.setResponder(s -> updateSellButtonState());
+        this.addRenderableWidget(priceBox);
+
+        sellButton = Button.builder(
+            Component.translatable(K + "sell_button"),
+            btn -> doSell()
+        ).bounds(x + width - 84, priceY + 19, 80, 20).build();
+        this.addRenderableWidget(sellButton);
+
+        updateSellButtonState();
+    }
+
+    // ---- 出品タブ 座標計算 ----
+    // 左カラム: 持ち物グリッド / 右カラム: 選択中 + 価格 + 自分の出品
+
+    /** 出品タブの上端（案内文の Y） */
+    private int sellBaseY() {
+        return MAIN_TAB_Y + MAIN_TAB_H + 6;
+    }
+
+    /** 狭い画面の内容開始 Y（案内文 + 切り替えボタン行の下） */
+    private int narrowContentTop() {
+        return sellBaseY() + HINT_H + 16;
+    }
+
+    /** 持ち物グリッド上端 */
+    private int gridTop() {
+        return narrow ? narrowContentTop() : sellBaseY() + HINT_H + 2;
+    }
+
+    /** 持ち物グリッドの左端（パネル左端基準） */
+    private int gridLeft() {
+        return panelX() + 6;
+    }
+
+    /** 右カラム左端 */
+    private int rightX() {
+        return panelX() + RIGHT_COL_OFFSET;
+    }
+
+    /** 右カラム幅 */
+    private int rightW() {
+        return panelX() + panelW() - 4 - rightX();
+    }
+
+    /** 出品フォーム領域の左端（狭い画面では全幅） */
+    private int formX() {
+        return (narrow && !narrowGridView) ? panelX() + 4 : rightX();
+    }
+
+    /** 出品フォーム領域の幅（狭い画面では全幅） */
+    private int formW() {
+        return (narrow && !narrowGridView) ? panelW() - 8 : rightW();
+    }
+
+    /** 自分の出品の取消ボタン X */
+    private int myListBtnX() {
+        return formX() + formW() - 44;
+    }
+
+    /** 選択中アイテム表示パネルの上端 */
+    private int selectedPanelY() {
+        // 狭い画面の出品フォームでは持ち物一覧が無いので案内文の下から始める
+        if (narrow && !narrowGridView) {
+            return narrowContentTop();
+        }
+        return sellBaseY();
+    }
+
+    /** 価格設定パネルの上端 */
+    private int pricePanelY() {
+        return selectedPanelY() + SELECTED_H + 6;
+    }
+
+    /** 自分の出品リストの上端 */
+    private int myListY() {
+        return pricePanelY() + PRICE_H + 6;
+    }
+
+    private int panelX() {
+        int w = this.width;
+        int panelW = Math.min(520, w - 40);
+        return (w - panelW) / 2;
+    }
+
+    private int panelW() {
+        return Math.min(520, this.width - 40);
+    }
+
+    /** 表示順 index (0..35) の画面上の X */
+    private int slotX(int index) {
+        return gridLeft() + (index % SLOT_COLS) * (SLOT_SIZE + SLOT_GAP);
+    }
+
+    /** 表示順 index (0..35) の画面上の Y */
+    private int slotY(int index) {
+        if (index < 27) {
+            return gridTop() + (index / SLOT_COLS) * (SLOT_SIZE + SLOT_GAP);
+        }
+        return gridTop() + 3 * (SLOT_SIZE + SLOT_GAP) + HOTBAR_GAP;
+    }
+
+    /** 表示順 index (0..35) → 実際のインベントリスロット番号 */
+    private static int displayToInventorySlot(int index) {
+        return index < 27 ? 9 + index : index - 27;
+    }
+
+    private ItemStack playerStack(int inventorySlot) {
+        if (this.minecraft == null || this.minecraft.player == null) return ItemStack.EMPTY;
+        return this.minecraft.player.getInventory().getItem(inventorySlot);
+    }
+
+    private ItemStack selectedStack() {
+        if (selectedSlot < 0 || !SellRules.isSlotInRange(selectedSlot)) return ItemStack.EMPTY;
+        return playerStack(selectedSlot);
+    }
+
+    private void updateSellButtonState() {
+        if (sellButton == null) return;
+        boolean hasItem = SellRules.isSellable(selectedStack());
+        boolean hasPrice = priceBox != null && !priceBox.getValue().trim().isEmpty();
+        sellButton.active = hasItem && hasPrice;
     }
 
     @Override
     public void tick() {
         if (priceBox != null) priceBox.tick();
+        // 選択中スロットの中身が変わってもボタンの状態を合わせる
+        updateSellButtonState();
     }
 
     // ---- フィルタリング ----
@@ -143,8 +331,8 @@ public class FleaMarketScreen extends Screen {
 
         int w = this.width;
         int h = this.height;
-        int panelW = Math.min(520, w - 40);
-        int panelX = (w - panelW) / 2;
+        int panelX = panelX();
+        int panelW = panelW();
         int tableW = panelW - 22;
 
         gfx.drawCenteredString(this.font, Component.translatable(K + "title"), w / 2, PANEL_Y, 0xFFFFFFAA);
@@ -255,41 +443,67 @@ public class FleaMarketScreen extends Screen {
 
     private void renderSellTab(GuiGraphics gfx, int panelX, int panelW, int tableW,
                                int mouseX, int mouseY) {
-        int baseY = MAIN_TAB_Y + MAIN_TAB_H + 8;
-
-        gfx.fill(panelX, baseY, panelX + panelW, baseY + 50, 0xFF1A1A2E);
-        gfx.drawString(this.font, Component.translatable(K + "held_item"), panelX + 4, baseY + 4, 0xFFAAAAFF);
-
-        ItemStack held = ItemStack.EMPTY;
-        if (this.minecraft != null && this.minecraft.player != null) {
-            held = this.minecraft.player.getMainHandItem();
+        if (narrow && narrowGridView) {
+            // 狭い画面の持ち物一覧
+            gfx.drawString(this.font, Component.translatable(K + "pick_item_hint"),
+                panelX + 4, sellBaseY(), 0xFFFFDD44);
+            renderInventoryGrid(gfx, mouseX, mouseY);
+            return;
         }
 
-        if (held.isEmpty()) {
-            gfx.drawString(this.font, Component.translatable(K + "hold_item"),
-                panelX + 24, baseY + 20, 0xFFFF6666);
+        // 案内文
+        gfx.drawString(this.font, Component.translatable(K + "pick_item_hint"),
+            panelX + 4, sellBaseY(), 0xFFFFDD44);
+
+        if (!narrow) {
+            renderInventoryGrid(gfx, mouseX, mouseY);
+        }
+
+        boolean fullWidth = narrow && !narrowGridView;
+        int rx = fullWidth ? panelX + 4 : rightX();
+        int rw = fullWidth ? panelW - 8 : rightW();
+
+        // 選択中アイテム
+        int selY = selectedPanelY();
+        gfx.fill(rx, selY, rx + rw, selY + SELECTED_H, 0xFF1A1A2E);
+        gfx.drawString(this.font, Component.translatable(K + "selected_label"),
+            rx + 4, selY + 3, 0xFFAAAAFF);
+        ItemStack chosen = selectedStack();
+        if (chosen.isEmpty()) {
+            gfx.drawString(this.font, Component.translatable(K + "no_item_selected"),
+                rx + 4, selY + 15, 0xFF8888AA);
         } else {
-            gfx.renderItem(held, panelX + 4, baseY + 20);
-            gfx.drawString(this.font, held.getHoverName(),     panelX + 24, baseY + 22, 0xFFFFFFFF);
-            gfx.drawString(this.font, "x" + held.getCount(),   panelX + 24, baseY + 33, 0xFFAAAAAA);
+            gfx.renderItem(chosen, rx + 4, selY + 13);
+            gfx.renderItemDecorations(this.font, chosen, rx + 4, selY + 13);
+            gfx.drawString(this.font, truncate(chosen.getHoverName().getString(), 12),
+                rx + 25, selY + 13, 0xFFFFFFFF);
+            gfx.drawString(this.font,
+                Component.translatable(K + "selected_count", chosen.getCount()),
+                rx + 25, selY + 23, 0xFFAAAAAA);
         }
 
-        int sellPanelY = baseY + 58;
-        gfx.fill(panelX, sellPanelY, panelX + panelW, sellPanelY + 50, 0xFF1A1A2E);
+        // 価格設定
+        int priceY = pricePanelY();
+        gfx.fill(rx, priceY, rx + rw, priceY + PRICE_H, 0xFF1A1A2E);
         gfx.drawString(this.font, Component.translatable(K + "price_settings"),
-            panelX + 4, sellPanelY + 4, 0xFFAAAAFF);
+            rx + 4, priceY + 3, 0xFFAAAAFF);
 
         if (priceBox != null) {
             Component feeStr = feePreviewText(priceBox.getValue());
             if (feeStr != null) {
-                gfx.drawString(this.font, feeStr, panelX + 260, sellPanelY + 23, 0xFFFFAA44);
+                gfx.drawString(this.font, feeStr, rx + 4, priceY + 25, 0xFFFFAA44);
             }
         }
+        if (sellButton != null && !sellButton.active) {
+            gfx.drawString(this.font, Component.translatable(K + "sell_disabled_hint"),
+                rx + 4, priceY + PRICE_H - 9, 0xFF777777);
+        }
 
-        int myListY = sellPanelY + 58;
-        gfx.fill(panelX, myListY, panelX + panelW, myListY + 14, 0xFF444444);
+        // 自分の出品
+        int myY = myListY();
+        gfx.fill(formX(), myY, formX() + formW(), myY + 14, 0xFF444444);
         gfx.drawString(this.font, Component.translatable(K + "my_listings"),
-            panelX + 4, myListY + 3, 0xFFCCCCCC);
+            rx + 4, myY + 3, 0xFFCCCCCC);
 
         List<SyncListingsPayload.ListingDto> myListings = new ArrayList<>();
         for (var dto : listings) {
@@ -298,22 +512,22 @@ public class FleaMarketScreen extends Screen {
 
         if (myListings.isEmpty()) {
             gfx.drawString(this.font, Component.translatable(K + "no_listings"),
-                panelX + 4, myListY + 18, 0xFF666666);
+                rx + 4, myY + 18, 0xFF666666);
         } else {
-            for (int i = 0; i < myListings.size() && i < 3; i++) {
+            for (int i = 0; i < myListings.size() && i < MY_LIST_ROWS; i++) {
                 var dto = myListings.get(i);
-                int rowY = myListY + 14 + i * ROW_HEIGHT;
+                int rowY = myY + 14 + i * ROW_HEIGHT;
                 int rowBg = (i % 2 == 0) ? 0xFF2A2A2A : 0xFF333333;
-                gfx.fill(panelX, rowY, panelX + tableW, rowY + ROW_HEIGHT - 2, rowBg);
+                gfx.fill(rx, rowY, rx + rw, rowY + ROW_HEIGHT - 2, rowBg);
 
                 ItemStack icon = makeIconStack(dto.itemId(), dto.itemCount());
-                gfx.renderItem(icon, panelX + 4, rowY + 2);
-                gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 15), panelX + 24, rowY + 6, 0xFFFFFFFF);
-                gfx.drawString(this.font, "x" + dto.itemCount(), panelX + 200, rowY + 6, 0xFFAAAAAA);
+                gfx.renderItem(icon, rx + 2, rowY + 2);
+                gfx.drawString(this.font, truncate(dto.itemNameComponent().getString(), 9),
+                    rx + 22, rowY + 6, 0xFFFFFFFF);
                 gfx.drawString(this.font,
-                    "$" + I18n.amount(dto.price()), panelX + 240, rowY + 6, 0xFFFFDD44);
+                    Component.literal("$" + I18n.amount(dto.price())), rx + 105, rowY + 6, 0xFFFFDD44);
 
-                int btnX = panelX + tableW - 45;
+                int btnX = myListBtnX();
                 boolean hovered = mouseX >= btnX && mouseX < btnX + 42
                                && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 2;
                 gfx.fill(btnX, rowY + 1, btnX + 42, rowY + ROW_HEIGHT - 3,
@@ -322,6 +536,74 @@ public class FleaMarketScreen extends Screen {
                     btnX + 21, rowY + 6, hovered ? 0xFFFF8888 : 0xFFCC4444);
             }
         }
+    }
+
+    /** 持ち物グリッド（メイン27 + ホットバー9）。出品不可アイテムは暗く表示。 */
+    private void renderInventoryGrid(GuiGraphics gfx, int mouseX, int mouseY) {
+        int top = gridTop();
+        gfx.fill(gridLeft() - 2, top - 3, gridLeft() + GRID_W + 2, top + GRID_H + 16, 0xFF15151F);
+
+        ItemStack hoveredStack = ItemStack.EMPTY;
+
+        for (int i = 0; i < SellRules.SELLABLE_SLOT_COUNT; i++) {
+            int invSlot = displayToInventorySlot(i);
+            int x = slotX(i);
+            int y = slotY(i);
+            ItemStack stack = playerStack(invSlot);
+
+            gfx.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xFF2B2B38);
+
+            boolean hovered = mouseX >= x && mouseX < x + SLOT_SIZE
+                           && mouseY >= y && mouseY < y + SLOT_SIZE;
+            boolean selected = invSlot == selectedSlot;
+            boolean sellable = SellRules.isSellable(stack);
+
+            if (selected) {
+                gfx.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xFF2E5A2E);
+            } else if (hovered && sellable) {
+                gfx.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xFF3A4A3A);
+            }
+
+            if (!stack.isEmpty()) {
+                gfx.renderItem(stack, x + 1, y + 1);
+                gfx.renderItemDecorations(this.font, stack, x + 1, y + 1);
+                if (!sellable) {
+                    // 出品不可: 暗くする（アイテムより手前に描く）
+                    gfx.pose().pushPose();
+                    gfx.pose().translate(0, 0, 250);
+                    gfx.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xB0000000);
+                    gfx.pose().popPose();
+                }
+            }
+
+            gfx.pose().pushPose();
+            gfx.pose().translate(0, 0, 260);
+            if (selected) {
+                gfx.renderOutline(x, y, SLOT_SIZE, SLOT_SIZE, 0xFF88FF88);
+            } else if (!stack.isEmpty() && !sellable) {
+                gfx.renderOutline(x, y, SLOT_SIZE, SLOT_SIZE, 0xFF662222);
+            }
+            gfx.pose().popPose();
+
+            if (hovered && !stack.isEmpty()) {
+                hoveredStack = stack;
+            }
+        }
+
+        // マウスを乗せたアイテムの名前（出品不可なら理由も出す）
+        if (!hoveredStack.isEmpty()) {
+            List<Component> tip = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, hoveredStack));
+            if (!SellRules.isSellable(hoveredStack)) {
+                tip.add(Component.translatable(K + "item_not_sellable")
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+            }
+            gfx.renderTooltip(this.font, tip,
+                hoveredStack.getTooltipImage(), mouseX, mouseY);
+        }
+
+        // 持ち物リストの見出し
+        gfx.drawString(this.font, Component.translatable(K + "inventory_label"),
+            gridLeft(), top + GRID_H + 7, 0xFF7777AA);
     }
 
     private void renderCategoryTabs(GuiGraphics gfx, int panelX, int tableW, int mouseX, int mouseY) {
@@ -358,10 +640,8 @@ public class FleaMarketScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            int w = this.width;
-            int panelW = Math.min(520, w - 40);
-            int panelX = (w - panelW) / 2;
-            int tableW = panelW - 22;
+            int panelX = panelX();
+            int tableW = panelW() - 22;
 
             if (mouseY >= MAIN_TAB_Y && mouseY < MAIN_TAB_Y + MAIN_TAB_H) {
                 int tabW = tableW / 2;
@@ -413,18 +693,48 @@ public class FleaMarketScreen extends Screen {
                 }
 
             } else {
-                int baseY = MAIN_TAB_Y + MAIN_TAB_H + 8;
-                int sellPanelY = baseY + 58;
-                int myListY = sellPanelY + 58;
+                boolean gridVisible = !narrow || narrowGridView;
+                // 持ち物グリッドのクリック
+                for (int i = 0; gridVisible && i < SellRules.SELLABLE_SLOT_COUNT; i++) {
+                    int x = slotX(i);
+                    int y = slotY(i);
+                    if (mouseX >= x && mouseX < x + SLOT_SIZE
+                     && mouseY >= y && mouseY < y + SLOT_SIZE) {
+                        int invSlot = displayToInventorySlot(i);
+                        ItemStack stack = playerStack(invSlot);
+                        if (stack.isEmpty()) {
+                            return true;   // 空きスロットは無視
+                        }
+                        if (!SellRules.isSellable(stack)) {
+                            showStatus(Component.translatable(K + "item_not_sellable").getString(), 0xFFFF6666);
+                            return true;
+                        }
+                        // 同じスロットを再クリックで選択解除
+                        selectedSlot = (selectedSlot == invSlot) ? -1 : invSlot;
+                        // 狭い画面では選んだら出品フォームに戻る
+                        if (narrow && narrowGridView) {
+                            narrowGridView = false;
+                            rebuildWidgets();
+                        } else {
+                            updateSellButtonState();
+                        }
+                        return true;
+                    }
+                }
 
+                // 自分の出品の取消（狭い画面の持ち物一覧表示中は出品リストが無いので対象外）
+                if (narrow && narrowGridView) {
+                    return super.mouseClicked(mouseX, mouseY, button);
+                }
+                int myY = myListY();
                 List<SyncListingsPayload.ListingDto> myListings = new ArrayList<>();
                 for (var dto : listings) {
                     if (isOwnListing(dto)) myListings.add(dto);
                 }
 
-                int btnX = panelX + tableW - 45;
-                for (int i = 0; i < myListings.size() && i < 3; i++) {
-                    int rowY = myListY + 14 + i * ROW_HEIGHT;
+                int btnX = myListBtnX();
+                for (int i = 0; i < myListings.size() && i < MY_LIST_ROWS; i++) {
+                    int rowY = myY + 14 + i * ROW_HEIGHT;
                     if (mouseX >= btnX && mouseX < btnX + 42
                      && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 2) {
                         doCancel(myListings.get(i).listingId());
@@ -459,13 +769,19 @@ public class FleaMarketScreen extends Screen {
 
     private void doSell() {
         if (priceBox == null) return;
+        if (!SellRules.isSellable(selectedStack())) {
+            showStatus(Component.translatable(K + "no_item_selected").getString(), 0xFFFF6666);
+            return;
+        }
         String txt = priceBox.getValue().trim();
         if (txt.isEmpty()) return;
         try {
             long price = Long.parseLong(txt);
             if (price <= 0) return;
-            ModNetwork.sendToServer(new SellPayload(price));
+            ModNetwork.sendToServer(new SellPayload(selectedSlot, price));
+            selectedSlot = -1;
             priceBox.setValue("");
+            updateSellButtonState();
         } catch (NumberFormatException ignored) {}
     }
 
