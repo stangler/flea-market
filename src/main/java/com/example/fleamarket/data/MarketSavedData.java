@@ -19,6 +19,9 @@ public class MarketSavedData extends SavedData {
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Set<UUID> bonusReceived = new HashSet<>();
 
+    /** おみせのベルを渡したプレイヤー（初回ボーナスとは別管理） */
+    private final Set<UUID> bellGiven = new HashSet<>();
+
     @Override
     public CompoundTag save(CompoundTag tag) {
         ListTag listingList = new ListTag();
@@ -36,6 +39,12 @@ public class MarketSavedData extends SavedData {
             bonusList.add(StringTag.valueOf(id.toString()));
         }
         tag.put("bonusReceived", bonusList);
+
+        ListTag bellList = new ListTag();
+        for (UUID id : bellGiven) {
+            bellList.add(StringTag.valueOf(id.toString()));
+        }
+        tag.put("bellGiven", bellList);
         return tag;
     }
 
@@ -56,6 +65,12 @@ public class MarketSavedData extends SavedData {
         ListTag bonusList = tag.getList("bonusReceived", Tag.TAG_STRING);
         for (int i = 0; i < bonusList.size(); i++) {
             data.bonusReceived.add(UUID.fromString(bonusList.getString(i)));
+        }
+
+        // 旧バージョンのセーブには存在しない → 空扱い（既存プレイヤーにもベルが1回渡る）
+        ListTag bellList = tag.getList("bellGiven", Tag.TAG_STRING);
+        for (int i = 0; i < bellList.size(); i++) {
+            data.bellGiven.add(UUID.fromString(bellList.getString(i)));
         }
         return data;
     }
@@ -143,6 +158,17 @@ public class MarketSavedData extends SavedData {
 
     public void markBonusReceived(UUID playerId) {
         bonusReceived.add(playerId);
+        setDirty();
+    }
+
+    // ===== おみせのベル配布管理（初回ボーナスとは別フラグ） =====
+
+    public boolean hasReceivedBell(UUID playerId) {
+        return bellGiven.contains(playerId);
+    }
+
+    public void markBellGiven(UUID playerId) {
+        bellGiven.add(playerId);
         setDirty();
     }
 }

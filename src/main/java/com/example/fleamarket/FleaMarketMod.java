@@ -21,6 +21,7 @@ public class FleaMarketMod {
     public FleaMarketMod() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
         ModMenuTypes.register(modEventBus);
         ModNetwork.register();
 

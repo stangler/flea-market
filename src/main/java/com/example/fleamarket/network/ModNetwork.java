@@ -74,9 +74,20 @@ public class ModNetwork {
             .decoder(CancelListingPayload::decode)
             .consumerMainThread(ModNetwork::handleCancelListing)
             .add();
+        CHANNEL.messageBuilder(RequestOpenMarketPayload.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(RequestOpenMarketPayload::encode)
+            .decoder(RequestOpenMarketPayload::decode)
+            .consumerMainThread(ModNetwork::handleRequestOpenMarket)
+            .add();
     }
 
     // ── C→S ハンドラ ─────────────────────────────────────
+
+    private static void handleRequestOpenMarket(RequestOpenMarketPayload payload, Supplier<NetworkEvent.Context> ctx) {
+        ServerPlayer sp = ctx.get().getSender();
+        if (sp == null) return;
+        com.example.fleamarket.command.MarketCommand.openMarket(sp);
+    }
 
     private static void handleBuy(BuyPayload payload, Supplier<NetworkEvent.Context> ctx) {
         ServerPlayer sp = ctx.get().getSender();
