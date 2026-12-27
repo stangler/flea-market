@@ -3,10 +3,12 @@ package com.example.fleamarket.network;
 import com.example.fleamarket.data.MarketSavedData;
 import com.example.fleamarket.market.MarketListing;
 import com.example.fleamarket.market.MobListingGenerator;
+import com.example.fleamarket.market.SellRules;
 import com.example.fleamarket.network.payload.*;
 import com.example.fleamarket.util.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -89,26 +91,43 @@ public class ModNetwork {
             SellPayload.STREAM_CODEC,
             (payload, ctx) -> ctx.enqueueWork(() -> {
                 if (!(ctx.player() instanceof ServerPlayer sp)) return;
-                if (payload.price() <= 0) return;
 
-                MarketSavedData data = MarketSavedData.get(sp.level());
-
-                var held = sp.getMainHandItem();
-                if (held.isEmpty()) {
-                    sendError(sp, "message.fleamarket.hold_item", COLOR_WARN);
+                if (payload.price() <= 0) {
+                    sendError(sp, "message.fleamarket.invalid_price", COLOR_WARN);
+                    return;
+                }
+                if (!SellRules.isSlotInRange(payload.slot())) {
+                    sendError(sp, "message.fleamarket.invalid_slot", COLOR_WARN);
                     return;
                 }
 
-                Component itemName = held.getHoverName();
+                MarketSavedData data = MarketSavedData.get(sp.level());
+
+                // スロットの中身をサーバー側で読み直す（クライアント申告は信用しない）
+                var inventory = sp.getInventory();
+                ItemStack stack = inventory.getItem(payload.slot());
+                if (stack.isEmpty()) {
+                    sendError(sp, "message.fleamarket.empty_slot", COLOR_WARN);
+                    return;
+                }
+                if (!SellRules.isSellable(stack)) {
+                    sendError(sp, "message.fleamarket.item_not_sellable", COLOR_WARN);
+                    return;
+                }
+
+                ItemStack sold = stack.copy();
+                Component itemName = sold.getHoverName();
 
                 data.addListing(new MarketListing(
                     UUID.randomUUID(),
                     sp.getName().getString(),
                     sp.getUUID(),
-                    held.copy(),
+                    sold,
                     payload.price()
                 ));
-                held.shrink(held.getCount());
+                inventory.removeItem(payload.slot(), stack.getCount());
+                sp.containerMenu.broadcastChanges();
+
                 sp.sendSystemMessage(I18n.tr("message.fleamarket.sell_success",
                     itemName, I18n.amount(payload.price())));
                 syncListingsToPlayer(sp, data);
