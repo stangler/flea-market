@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "G",
+    "S"
+  ],
+  "result": {
+    "id": "fleamarket:shop_bell"
+  }
+}

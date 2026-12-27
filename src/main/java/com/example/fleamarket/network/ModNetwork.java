@@ -56,6 +56,15 @@ public class ModNetwork {
 
         // ── C→S ─────────────────────────────────────────
         reg.playToServer(
+            RequestOpenMarketPayload.TYPE,
+            RequestOpenMarketPayload.STREAM_CODEC,
+            (payload, ctx) -> ctx.enqueueWork(() -> {
+                if (!(ctx.player() instanceof ServerPlayer sp)) return;
+                com.example.fleamarket.command.MarketCommand.openMarket(sp);
+            })
+        );
+
+        reg.playToServer(
             BuyPayload.TYPE,
             BuyPayload.STREAM_CODEC,
             (payload, ctx) -> ctx.enqueueWork(() -> {

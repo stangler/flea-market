@@ -21,7 +21,10 @@ public class MarketSavedData extends SavedData {
         BALANCES_CODEC.fieldOf("balances").forGetter(data -> data.balances),
         Codec.STRING.xmap(UUID::fromString, UUID::toString)
             .listOf().fieldOf("bonusReceived").forGetter(data ->
-                new ArrayList<>(data.bonusReceived))
+                new ArrayList<>(data.bonusReceived)),
+        Codec.STRING.xmap(UUID::fromString, UUID::toString)
+            .listOf().optionalFieldOf("bellGiven", List.of()).forGetter(data ->
+                new ArrayList<>(data.bellGiven))
     ).apply(inst, MarketSavedData::fromParts));
 
     public static final SavedDataType<MarketSavedData> TYPE = new SavedDataType<>(
@@ -34,19 +37,24 @@ public class MarketSavedData extends SavedData {
     /** Codec デシリアライズ用 */
     private static MarketSavedData fromParts(List<MarketListing> listings,
                                              Map<UUID, Long> balances,
-                                             List<UUID> bonusReceived) {
+                                             List<UUID> bonusReceived,
+                                             List<UUID> bellGiven) {
         MarketSavedData data = new MarketSavedData();
         for (MarketListing l : listings) {
             data.listings.put(l.getListingId(), l);
         }
         data.balances.putAll(balances);
         data.bonusReceived.addAll(bonusReceived);
+        data.bellGiven.addAll(bellGiven);
         return data;
     }
 
     private final Map<UUID, MarketListing> listings = new LinkedHashMap<>();
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Set<UUID> bonusReceived = new HashSet<>();
+
+    /** おみせのベルを渡したプレイヤー（初回ボーナスとは別管理） */
+    private final Set<UUID> bellGiven = new HashSet<>();
 
     public static MarketSavedData get(ServerLevel level) {
         return level.getServer()
@@ -130,6 +138,17 @@ public class MarketSavedData extends SavedData {
 
     public void markBonusReceived(UUID playerId) {
         bonusReceived.add(playerId);
+        setDirty();
+    }
+
+    // ===== おみせのベル配布管理（初回ボーナスとは別フラグ） =====
+
+    public boolean hasReceivedBell(UUID playerId) {
+        return bellGiven.contains(playerId);
+    }
+
+    public void markBellGiven(UUID playerId) {
+        bellGiven.add(playerId);
         setDirty();
     }
 }

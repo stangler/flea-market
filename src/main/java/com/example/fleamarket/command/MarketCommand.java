@@ -13,6 +13,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MarketCommand {
 
+    /**
+     * フリーマーケット画面を開く共通処理。
+     * /market open・おみせのベルの右クリック・キー入力（C→S要求）のすべてがここを通る。
+     */
+    public static void openMarket(ServerPlayer sp) {
+        PacketDistributor.sendToPlayer(sp, new OpenMarketPayload());
+        MarketSavedData data = MarketSavedData.get(sp.level());
+        ModNetwork.syncListingsToPlayer(sp, data);
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("market")
 
@@ -20,9 +30,7 @@ public class MarketCommand {
             .then(Commands.literal("open")
                 .executes(ctx -> {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;
-                    PacketDistributor.sendToPlayer(sp, new OpenMarketPayload());
-                    MarketSavedData data = MarketSavedData.get(sp.level());
-                    ModNetwork.syncListingsToPlayer(sp, data);
+                    openMarket(sp);
                     return 1;
                 })
             )

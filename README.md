@@ -8,6 +8,7 @@ A flea market system for Minecraft with a US-dollar-based virtual currency. List
 
 ## Features
 
+- **Open without typing commands**: right-click the **Shop Bell** (`shop_bell`) or press **M** (rebindable in Options → Controls → Key Binds, category "Flea Market") to open the market. You get one Shop Bell on your first login; if you lose it, craft another with 1 gold ingot + 1 stick.
 - **Flea market**: list the stack in your main hand at a fixed price, buy from others, filter by category, and cancel your own listings.
 - **NPC traders**: villagers and other NPCs list items and buy from the flea market on their own.
 - **Currency**: every player receives $1,000 on first login.
@@ -25,8 +26,20 @@ For multiplayer, install the mod on both the server and every client.
 ## Installation
 
 1. Install NeoForge for Minecraft 26.1.2.
-2. Put `fleamarket-1.0.0.jar` into your `mods` folder.
+2. Put `fleamarket-1.1.0-neoforge-26.1.2.jar` into your `mods` folder.
 3. Start Minecraft with the NeoForge profile.
+
+## Opening the market
+
+There are three ways to open the flea market. You do not need to know any commands.
+
+1. **Shop Bell item** — right-click it. You receive one on your first login and it is never consumed.
+2. **Key** — press **M** by default. Rebind it in *Options → Controls → Key Binds → Flea Market → Open Flea Market*. The key only sends a request to the server; the server opens the screen, exactly like `/market open`.
+3. **Command** — `/market open`.
+
+The Shop Bell can be crafted again if lost: 1 gold ingot above 1 stick (a vertical two-slot recipe).
+
+Both the Shop Bell and the Dollar Coin are available in the creative tab **Flea Market**.
 
 ## Commands
 

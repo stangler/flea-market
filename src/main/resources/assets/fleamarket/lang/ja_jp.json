@@ -1,5 +1,14 @@
 {
   "item.fleamarket.dollar_coin": "ドルコイン",
+  "item.fleamarket.shop_bell": "おみせのベル",
+  "itemGroup.fleamarket": "フリーマーケット",
+
+  "tooltip.fleamarket.shop_bell.1": "右クリックでおみせをひらく",
+  "tooltip.fleamarket.shop_bell.2": "%s でもひらける",
+
+  "key.category.fleamarket.category": "フリーマーケット",
+  "key.fleamarket.open_market": "フリーマーケットをひらく",
+
   "screen.fleamarket.title": "フリーマーケット",
   "screen.fleamarket.balance": "残高: $%s",
   "screen.fleamarket.price_label": "価格 ($)",
@@ -36,6 +45,7 @@
   "fleamarket.category.other": "その他",
 
   "message.fleamarket.welcome": "[FleaMarket] ようこそ！初回ボーナス $%s を付与しました。",
+  "message.fleamarket.bell_given": "[FleaMarket] おみせのベルをわたしました！右クリックでおみせをひらけます。%s でもひらけます。（コマンド /market open も使えます）",
   "message.fleamarket.buy_success": "購入完了！ 残高: $%s",
   "message.fleamarket.buy_failed": "購入失敗（残高不足 or 売切）",
   "message.fleamarket.sell_success": "%s を $%s で出品しました",

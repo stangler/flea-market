@@ -1,5 +1,14 @@
 {
   "item.fleamarket.dollar_coin": "Dollar Coin",
+  "item.fleamarket.shop_bell": "Shop Bell",
+  "itemGroup.fleamarket": "Flea Market",
+
+  "tooltip.fleamarket.shop_bell.1": "Right-click to open the shop",
+  "tooltip.fleamarket.shop_bell.2": "Or press %s",
+
+  "key.category.fleamarket.category": "Flea Market",
+  "key.fleamarket.open_market": "Open Flea Market",
+
   "screen.fleamarket.title": "Flea Market",
   "screen.fleamarket.balance": "Balance: $%s",
   "screen.fleamarket.price_label": "Price ($)",
@@ -36,6 +45,7 @@
   "fleamarket.category.other": "Other",
 
   "message.fleamarket.welcome": "[Flea Market] Welcome! You received a first-login bonus of $%s.",
+  "message.fleamarket.bell_given": "[Flea Market] Here is your Shop Bell! Right-click it to open the flea market, or press %s. (Commands still work: /market open)",
   "message.fleamarket.buy_success": "Purchase complete! Balance: $%s",
   "message.fleamarket.buy_failed": "Purchase failed (insufficient balance or sold out)",
   "message.fleamarket.sell_success": "Listed %s for $%s",
